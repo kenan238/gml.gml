@@ -2917,15 +2917,14 @@ function gmlGreenVarIndexNode(gv_data, bindex) : gmlNode() constructor
 {
 	self.data = gv_data
 	self.bindex = bindex;
-	self.bindex_v = undefined;
 	
 	static Set = function (v, ctx)
 	{
 		if !self.data.is_arr
 			throw "Cannot set at an index a non-array special variable";
 			
-		self.bindex_v ??= gml_vm_expr(self.bindex, ctx);
-		return __gml_vm_greenvar_resolve(self.data.bfunc, ctx, true, v, self.bindex_v)
+		var bindex_v = gml_vm_expr(self.bindex, ctx);
+		return __gml_vm_greenvar_resolve(self.data.bfunc, ctx, true, v, bindex_v)
 	}
 	
 	static Get = function (ctx)
@@ -2933,8 +2932,8 @@ function gmlGreenVarIndexNode(gv_data, bindex) : gmlNode() constructor
 		if !self.data.is_arr
 			throw "Cannot index a non-array special variable";
 			
-		self.bindex_v ??= gml_vm_expr(self.bindex, ctx);
-		return __gml_vm_greenvar_resolve(self.data.bfunc, ctx, false, 0, self.bindex_v)
+		var bindex_v = gml_vm_expr(self.bindex, ctx);
+		return __gml_vm_greenvar_resolve(self.data.bfunc, ctx, false, 0, bindex_v)
 	}
 }
 
