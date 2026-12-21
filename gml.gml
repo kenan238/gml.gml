@@ -1194,20 +1194,16 @@ function gmlAccessNode(node, index, how) : gmlNode() constructor
     
     self.lvalue = new gmlLValue(function (ctx)
     {
-    	__gml_profile("Access")
     	__gml_vm_access_checklegal(root, ctx)
     	var f = node.getfunc // cuz dot notation changes scope..
     	var r = f(ctx)
-    	__gml_endprofile("Access")
     	return r;
     }, function (value, ctx)
     {
-    	__gml_profile("Access")
     	__gml_vm_access_checklegal(root, ctx)
     	gml_vm_func_bind_selfscope(root, value)
     	var f = node.setfunc // cuz dot notation changes scope..
     	var r = f(value, ctx)
-    	__gml_endprofile("Access")
     	return r;
     });
     self.lvalue.node = self;
@@ -3002,11 +2998,6 @@ function __gml_init_greenvar()
 	  if (_set) gravity_direction = _v;
 	  return gravity_direction;
 	});
-	__gml_vm_greenvar("hspeed", function (_set, _v, _ind)
-	{
-	  if (_set) hspeed = _v;
-	  return hspeed;
-	});
 	__gml_vm_greenvar("id", function (_set, _v, _ind)
 	{
 	  return id;
@@ -3020,11 +3011,6 @@ function __gml_init_greenvar()
 	{
 	  return on_ui_layer;
 	});
-	__gml_vm_greenvar("persistent", function (_set, _v, _ind)
-	{
-	  if (_set) persistent = _v;
-	  return persistent;
-	});
 	__gml_vm_greenvar("solid", function (_set, _v, _ind)
 	{
 	  if (_set) solid = _v;
@@ -3035,24 +3021,9 @@ function __gml_init_greenvar()
 	  if (_set) speed = _v;
 	  return speed;
 	});
-	__gml_vm_greenvar("visible", function (_set, _v, _ind)
-	{
-	  if (_set) visible = _v;
-	  return visible;
-	});
 	__gml_vm_greenvar("managed", function (_set, _v, _ind)
 	{
 	  return managed;
-	});
-	__gml_vm_greenvar("vspeed", function (_set, _v, _ind)
-	{
-	  if (_set) vspeed = _v;
-	  return vspeed;
-	});
-	__gml_vm_greenvar("x", function (_set, _v, _ind)
-	{
-	  if (_set) x = _v;
-	  return x;
 	});
 	__gml_vm_greenvar("xprevious", function (_set, _v, _ind)
 	{
@@ -3063,11 +3034,6 @@ function __gml_init_greenvar()
 	{
 	  if (_set) xstart = _v;
 	  return xstart;
-	});
-	__gml_vm_greenvar("y", function (_set, _v, _ind)
-	{
-	  if (_set) y = _v;
-	  return y;
 	});
 	__gml_vm_greenvar("yprevious", function (_set, _v, _ind)
 	{
@@ -5445,7 +5411,6 @@ __gml.vm_last_node = undefined
 
 function __gml_vm_node(node, ctx)
 {
-	__gml_profile("Stmt")
     __gml.vm_last_node = node;
     
     if is_array(node)
@@ -5455,11 +5420,9 @@ function __gml_vm_node(node, ctx)
         {
             __gml_vm_node(node[i++], ctx)
         }
-    	__gml_endprofile("Stmt")
     }
     else
     {
-    	__gml_endprofile("Stmt")
     	return node.Execute(ctx);
     }
 }
@@ -5470,7 +5433,6 @@ function __gml_vm_is_lvalue(res)
 }
 function gml_vm_expr(node, ctx)
 {
-	__gml_profile("Expr")
 	__gml.vm_last_node = node;
     var res = node.Execute(ctx)
     
@@ -5480,8 +5442,6 @@ function gml_vm_expr(node, ctx)
         
     if ctx.script.IsBlacklisted(value)
     	throw $"Can't fetch blacklisted value: {value}"
-    	
-    __gml_endprofile("Expr")
     
     return value;
 }
@@ -6009,40 +5969,6 @@ function gmlAST(top, funcs) constructor
 		
 		return ast;
 	}
-}
-
-#endregion
-
-#region miscellaneous
-
-// WIP
-__gml.profiler = {}
-
-function __gml_profiler_init(name)
-{
-	__gml.profiler[$ name] = {
-		top: 0,
-		calls: 0,
-		time: 0
-	}
-}
-
-__gml_profiler_init("GetVar")
-__gml_profiler_init("Stmt")
-__gml_profiler_init("Expr")
-__gml_profiler_init("Access")
-
-function __gml_profile(name)
-{
-	var profile = __gml.profiler[$ name]
-	profile.top = current_time;
-	profile.calls++;
-}
-
-function __gml_endprofile(name)
-{
-	var profile = __gml.profiler[$ name]
-	profile.time += current_time - profile.top;
 }
 
 #endregion
