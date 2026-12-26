@@ -5584,6 +5584,14 @@ function __gml_vm_set_dot(value, ctx)
 	return value;
 }
 
+function __gml_vm_implicit_array_resize(array, max_idx)
+{
+	var _alen = array_length(array);
+	var new_capacity = max(_alen, max_idx + 1)
+	if _alen < new_capacity
+		array_resize(array, new_capacity)
+}
+
 function __gml_vm_access_getter_accessor(node, root, idx, ctx)
 {
 	switch (node.how)
@@ -5594,8 +5602,8 @@ function __gml_vm_access_getter_accessor(node, root, idx, ctx)
     	root = __gml_vm_access_by_key_selfother_fix(ctx, root)
     	root = root[$ idx]; 
     	break
-    case token_type.at: root = root[@ idx]; break
-    case token_type.open_bracket: root = root[idx]; break
+    case token_type.at: __gml_vm_implicit_array_resize(root, idx); root = root[@ idx]; break
+    case token_type.open_bracket: __gml_vm_implicit_array_resize(root, idx); root = root[idx]; break
     default: throw "Unsupported accessor";
     }
     
